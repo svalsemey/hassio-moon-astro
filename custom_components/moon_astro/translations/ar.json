@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "الارتفاع الزاوي"
             },
+            "tilt": {
+                "name": "الميل"
+            },
             "illumination": {
                 "name": "الإضاءة"
             },

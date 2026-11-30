@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Unghi de elevație"
             },
+            "tilt": {
+                "name": "Înclinare"
+            },
             "illumination": {
                 "name": "Iluminare"
             },

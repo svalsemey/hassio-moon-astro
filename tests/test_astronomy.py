@@ -1,6 +1,7 @@
 """Tests for the Moon Astro computations, run on the DE440 excerpt."""
 
 from datetime import UTC, datetime, timedelta, tzinfo
+import math
 from typing import Any
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -8,7 +9,9 @@ from zoneinfo import ZoneInfo
 from custom_components.moon_astro.astronomy import (
     _full_moon_name_codes,
     _moon_phase_code,
+    _tilt_deg,
     _zodiac,
+    compute_current_payload,
     compute_events_payload,
     round_to_minute_utc,
 )
@@ -24,6 +27,7 @@ from custom_components.moon_astro.const import (
     KEY_NEXT_PERIGEE,
     KEY_NEXT_RISE,
     KEY_NEXT_SET,
+    KEY_PHASE,
     KEY_PREVIOUS_APOGEE,
     KEY_PREVIOUS_FIRST_QUARTER,
     KEY_PREVIOUS_FULL_MOON,
@@ -34,6 +38,7 @@ from custom_components.moon_astro.const import (
     KEY_PREVIOUS_PERIGEE,
     KEY_PREVIOUS_RISE,
     KEY_PREVIOUS_SET,
+    KEY_TILT,
     KEY_ZODIAC_SIGN_NEXT_FULL_MOON,
     KEY_ZODIAC_SIGN_PREVIOUS_FULL_MOON,
 )
@@ -43,16 +48,18 @@ import pytest
 from skyfield import almanac
 from skyfield.api import wgs84
 from skyfield.toposlib import GeographicPosition
+from skyfield.units import Angle
 
 # Paris Observatory, the location of the USNO reference moonrises and moonsets.
 PARIS = wgs84.latlon(48.8363, 2.3366, elevation_m=67.0)
+SYDNEY = wgs84.latlon(-33.8688, 151.2093)
 
 # Locations from the equator to the poles, where the Moon can stay above or below the
 # horizon for about two weeks.
 LOCATIONS = [
     pytest.param(PARIS, id="paris"),
     pytest.param(wgs84.latlon(78.2232, 15.6267), id="svalbard"),
-    pytest.param(wgs84.latlon(-33.8688, 151.2093), id="sydney"),
+    pytest.param(SYDNEY, id="sydney"),
     pytest.param(wgs84.latlon(-0.1807, -78.4678), id="quito"),
     pytest.param(wgs84.latlon(89.5, 0.0), id="arctic"),
     pytest.param(wgs84.latlon(-89.5, 0.0), id="antarctic"),
@@ -395,3 +402,118 @@ def test_full_moon_names_follow_time_zone(
     full_moons = [ts.utc(2026, 3, 1, 12), ts.utc(2026, 3, 31, 23, 30)]
 
     assert list(_full_moon_name_codes(full_moons, tz).values()) == expected
+
+
+def _signed_difference(angle: float, target: float) -> float:
+    """Return the difference between two angles in degrees, wrapped into [-180, 180)."""
+    return (angle - target + 180.0) % 360.0 - 180.0
+
+
+@pytest.mark.parametrize(
+    ("sun_alt_az", "waxing", "expected"),
+    [
+        pytest.param((0.0, 190.0), True, 0.0, id="waxing_lit_right"),
+        pytest.param((0.0, 190.0), False, -180.0, id="waning_lit_right"),
+        pytest.param((0.0, 170.0), True, -180.0, id="waxing_lit_left"),
+        pytest.param((0.0, 170.0), False, 0.0, id="waning_lit_left"),
+        pytest.param((-10.0, 180.0), True, 90.0, id="waxing_lit_below"),
+        pytest.param((-10.0, 180.0), False, -90.0, id="waning_lit_below"),
+        pytest.param((10.0, 180.0), True, -90.0, id="waxing_lit_above"),
+        pytest.param((10.0, 180.0), False, 90.0, id="waning_lit_above"),
+    ],
+)
+def test_tilt_convention(
+    sun_alt_az: tuple[float, float], waxing: bool, expected: float
+) -> None:
+    """Test the clockwise rotation of phase images for a Moon due south on the horizon.
+
+    Facing south, the west is on the right: a Sun beyond 180 degrees of azimuth lights
+    the right limb, which waxing phase images already show lit.
+    """
+    tilt = _tilt_deg(
+        (Angle(degrees=0.0), Angle(degrees=180.0)),
+        (Angle(degrees=sun_alt_az[0]), Angle(degrees=sun_alt_az[1])),
+        waxing=waxing,
+    )
+
+    assert -180.0 <= tilt < 180.0
+    assert abs(_signed_difference(tilt, expected)) < 1e-9
+
+
+@pytest.mark.parametrize("observer", LOCATIONS)
+def test_tilt_matches_meeus(
+    ephemeris: EphemerisKernel, observer: GeographicPosition
+) -> None:
+    """Test the tilt against the zenith angle of the bright limb of Meeus.
+
+    Astronomical Algorithms (chapters 14 and 48) derives that angle in the equatorial
+    frame: the position angle of the bright limb from the celestial north pole, less
+    the parallactic angle of the Moon.
+    """
+    eph, ts = ephemeris
+    site = eph["earth"] + observer
+    tan_latitude = math.tan(observer.latitude.radians)
+    # Weekly instants, five hours later each week, cover a year of phases and hours.
+    for week in range(53):
+        t = ts.from_datetime(
+            datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=7 * week, hours=5 * week)
+        )
+        position = site.at(t)
+        moon = position.observe(eph["moon"]).apparent()
+        ra, dec, _distance = moon.radec(epoch="date")
+        sun_ra, sun_dec, _distance = (
+            position.observe(eph["sun"]).apparent().radec(epoch="date")
+        )
+        delta_ra = sun_ra.radians - ra.radians
+        hour_angle = moon.hadec()[0].radians
+        bright_limb = math.atan2(
+            math.cos(sun_dec.radians) * math.sin(delta_ra),
+            math.sin(sun_dec.radians) * math.cos(dec.radians)
+            - math.cos(sun_dec.radians) * math.sin(dec.radians) * math.cos(delta_ra),
+        )
+        parallactic = math.atan2(
+            math.sin(hour_angle),
+            tan_latitude * math.cos(dec.radians)
+            - math.sin(dec.radians) * math.cos(hour_angle),
+        )
+        image_limb = 270.0 if almanac.moon_phase(eph, t).degrees < 180.0 else 90.0
+
+        tilt = compute_current_payload(eph, t, observer)[KEY_TILT]
+
+        assert -180.0 <= tilt < 180.0
+        # The published tilt is rounded to the hundredth of a degree.
+        assert (
+            abs(
+                _signed_difference(
+                    tilt, image_limb - math.degrees(bright_limb - parallactic)
+                )
+            )
+            < 0.0051
+        ), t.utc_iso()
+
+
+@pytest.mark.parametrize(
+    ("observer", "instant", "low", "high"),
+    [
+        pytest.param(PARIS, "2026-11-13T16:50", 0.0, 90.0, id="paris"),
+        pytest.param(SYDNEY, "2026-11-13T09:00", 90.0, 180.0, id="sydney"),
+    ],
+)
+def test_evening_crescent_tilt(
+    ephemeris: EphemerisKernel,
+    observer: GeographicPosition,
+    instant: str,
+    low: float,
+    high: float,
+) -> None:
+    """Test the tilt of the waxing crescent after sunset in both hemispheres.
+
+    The Sun has set to the lower right of the crescent seen from Paris and to its lower
+    left seen from Sydney: the phase image, lit on the right, turns clockwise by less
+    than a quarter turn in Paris and by more than a quarter turn in Sydney.
+    """
+    eph, ts = ephemeris
+    payload = compute_current_payload(eph, ts.from_datetime(_utc(instant)), observer)
+
+    assert payload[KEY_PHASE] == "waxing_crescent"
+    assert low < payload[KEY_TILT] < high

@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Hoekhoogte"
             },
+            "tilt": {
+                "name": "Kanteling"
+            },
             "illumination": {
                 "name": "Verlichting"
             },

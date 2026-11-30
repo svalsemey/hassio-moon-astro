@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Výška"
             },
+            "tilt": {
+                "name": "Náklon"
+            },
             "illumination": {
                 "name": "Osvětlení"
             },

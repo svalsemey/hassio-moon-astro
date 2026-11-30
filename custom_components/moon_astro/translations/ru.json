@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Угловая высота"
             },
+            "tilt": {
+                "name": "Наклон"
+            },
             "illumination": {
                 "name": "Освещённость"
             },

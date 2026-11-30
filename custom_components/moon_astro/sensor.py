@@ -59,6 +59,7 @@ from .const import (
     KEY_PREVIOUS_PERIGEE,
     KEY_PREVIOUS_RISE,
     KEY_PREVIOUS_SET,
+    KEY_TILT,
     KEY_ZODIAC_DEGREE_CURRENT_MOON,
     KEY_ZODIAC_DEGREE_NEXT_FULL_MOON,
     KEY_ZODIAC_DEGREE_NEXT_NEW_MOON,
@@ -77,6 +78,7 @@ from .const import (
     PRECISION_ELEVATION,
     PRECISION_ILLUMINATION,
     PRECISION_PARALLAX,
+    PRECISION_TILT,
     PRECISION_ZODIAC_DEGREE,
     ZODIAC_SIGNS,
 )
@@ -152,6 +154,7 @@ SENSOR_DESCRIPTIONS: tuple[MoonAstroSensorDescription, ...] = (
     _angle(
         KEY_ELEVATION, PRECISION_ELEVATION, state_class=SensorStateClass.MEASUREMENT
     ),
+    _angle(KEY_TILT, PRECISION_TILT),
     MoonAstroSensorDescription(
         key=KEY_ILLUMINATION,
         translation_key=KEY_ILLUMINATION,

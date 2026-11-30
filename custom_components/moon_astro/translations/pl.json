@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Wysokość kątowa"
             },
+            "tilt": {
+                "name": "Nachylenie"
+            },
             "illumination": {
                 "name": "Oświetlenie"
             },

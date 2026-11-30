@@ -13,6 +13,7 @@ from custom_components.moon_astro.const import (
     KEY_ECLIPTIC_LATITUDE_TOPOCENTRIC,
     KEY_ECLIPTIC_LONGITUDE_TOPOCENTRIC,
     KEY_ELEVATION,
+    KEY_TILT,
 )
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -69,6 +70,7 @@ async def test_diagnostics(
     for key in (
         KEY_AZIMUTH,
         KEY_ELEVATION,
+        KEY_TILT,
         KEY_ECLIPTIC_LONGITUDE_TOPOCENTRIC,
         KEY_ECLIPTIC_LATITUDE_TOPOCENTRIC,
     ):

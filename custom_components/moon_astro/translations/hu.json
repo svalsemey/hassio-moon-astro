@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Magassági szög"
             },
+            "tilt": {
+                "name": "Dőlésszög"
+            },
             "illumination": {
                 "name": "Megvilágítás"
             },

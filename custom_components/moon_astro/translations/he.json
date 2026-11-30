@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "גובה זוויתי"
             },
+            "tilt": {
+                "name": "הטיה"
+            },
             "illumination": {
                 "name": "הארה"
             },

@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "고도각"
             },
+            "tilt": {
+                "name": "기울기"
+            },
             "illumination": {
                 "name": "조도"
             },

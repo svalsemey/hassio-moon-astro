@@ -23,6 +23,7 @@
           'illumination': 37.958,
           'parallax': 0.971,
           'phase': 'waning_crescent',
+          'tilt': -55.2,
           'zodiac_degree_current_moon': 24.617,
           'zodiac_sign_current_moon': 'leo',
         }),

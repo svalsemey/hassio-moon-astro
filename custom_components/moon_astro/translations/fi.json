@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Korkeuskulma"
             },
+            "tilt": {
+                "name": "Kallistus"
+            },
             "illumination": {
                 "name": "Valaistus"
             },

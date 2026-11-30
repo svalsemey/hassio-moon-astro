@@ -40,6 +40,7 @@ KEY_ELEVATION = "elevation"
 KEY_ILLUMINATION = "illumination"
 KEY_DISTANCE = "distance"
 KEY_PARALLAX = "parallax"
+KEY_TILT = "tilt"
 
 # Topocentric ecliptic coordinates (apparent, ecliptic of date)
 KEY_ECLIPTIC_LONGITUDE_TOPOCENTRIC = "ecliptic_longitude_topocentric"
@@ -111,6 +112,7 @@ PRECISION_ELEVATION = 2
 PRECISION_ILLUMINATION = 1
 PRECISION_DISTANCE = 0
 PRECISION_PARALLAX = 2
+PRECISION_TILT = 1
 PRECISION_ECL_TOPO = 3
 PRECISION_ECL_GEO = 3
 PRECISION_ZODIAC_DEGREE = 2

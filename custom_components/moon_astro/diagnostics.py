@@ -22,6 +22,7 @@ from .const import (
     KEY_ECLIPTIC_LATITUDE_TOPOCENTRIC,
     KEY_ECLIPTIC_LONGITUDE_TOPOCENTRIC,
     KEY_ELEVATION,
+    KEY_TILT,
 )
 from .coordinator import (
     MoonAstroConfigEntry,
@@ -34,10 +35,11 @@ from .coordinator import (
 LOCATION_DECIMALS: Final[Mapping[str, int]] = {CONF_LAT: 1, CONF_LON: 1, CONF_ALT: -2}
 
 # Decimal places kept for the payload angles depending on the observer location:
-# 0.1° of Moon altitude or azimuth matches about 10 km on the ground.
+# 0.1° of Moon altitude, azimuth or tilt matches about 10 km on the ground.
 TOPOCENTRIC_DECIMALS: Final[Mapping[str, int]] = {
     KEY_AZIMUTH: 1,
     KEY_ELEVATION: 1,
+    KEY_TILT: 1,
     KEY_ECLIPTIC_LONGITUDE_TOPOCENTRIC: 1,
     KEY_ECLIPTIC_LATITUDE_TOPOCENTRIC: 1,
 }

@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "高度角"
             },
+            "tilt": {
+                "name": "傾き"
+            },
             "illumination": {
                 "name": "照度"
             },

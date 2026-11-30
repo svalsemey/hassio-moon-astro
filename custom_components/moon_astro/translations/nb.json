@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Høydevinkel"
             },
+            "tilt": {
+                "name": "Helning"
+            },
             "illumination": {
                 "name": "Belysning"
             },

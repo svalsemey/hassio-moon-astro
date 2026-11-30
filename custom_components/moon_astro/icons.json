@@ -25,6 +25,7 @@
       },
       "azimuth": { "default": "mdi:angle-obtuse" },
       "elevation": { "default": "mdi:angle-acute" },
+      "tilt": { "default": "mdi:axis-z-rotate-clockwise" },
       "illumination": { "default": "mdi:weather-night" },
       "distance": { "default": "mdi:ruler" },
       "parallax": { "default": "mdi:circle-multiple" },

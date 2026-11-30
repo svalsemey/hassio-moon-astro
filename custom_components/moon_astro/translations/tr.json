@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Yükseklik açısı"
             },
+            "tilt": {
+                "name": "Eğim"
+            },
             "illumination": {
                 "name": "Aydınlanma"
             },

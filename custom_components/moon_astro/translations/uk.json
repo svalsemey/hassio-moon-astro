@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Кут піднесення"
             },
+            "tilt": {
+                "name": "Нахил"
+            },
             "illumination": {
                 "name": "Освітленість"
             },

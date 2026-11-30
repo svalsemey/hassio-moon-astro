@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Υψομετρική γωνία"
             },
+            "tilt": {
+                "name": "Κλίση"
+            },
             "illumination": {
                 "name": "Φωτισμός"
             },

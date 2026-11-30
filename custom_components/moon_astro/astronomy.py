@@ -20,6 +20,8 @@ from skyfield.positionlib import ICRF
 from skyfield.searchlib import find_maxima, find_minima
 from skyfield.timelib import Time
 from skyfield.toposlib import GeographicPosition
+from skyfield.trigonometry import position_angle_of
+from skyfield.units import Angle
 
 from .const import (
     APSIS_EPSILON_DAYS,
@@ -71,6 +73,7 @@ from .const import (
     KEY_PREVIOUS_PERIGEE,
     KEY_PREVIOUS_RISE,
     KEY_PREVIOUS_SET,
+    KEY_TILT,
     KEY_ZODIAC_DEGREE_CURRENT_MOON,
     KEY_ZODIAC_DEGREE_NEXT_FULL_MOON,
     KEY_ZODIAC_DEGREE_NEXT_NEW_MOON,
@@ -202,8 +205,8 @@ def _surrounding(t_ref: Time, times: Iterable[Time]) -> tuple[Time | None, Time 
 
 def _topocentric_apparent(
     eph: SpiceKernel, t: Time, observer: GeographicPosition
-) -> tuple[ICRF, float, float]:
-    """Return the topocentric apparent Moon position with its azimuth and altitude.
+) -> tuple[ICRF, ICRF]:
+    """Return the topocentric apparent positions of the Moon and the Sun.
 
     Args:
         eph: Loaded ephemeris.
@@ -211,11 +214,10 @@ def _topocentric_apparent(
         observer: Observer position on the WGS84 ellipsoid.
 
     Returns:
-        A tuple (apparent position, azimuth in degrees, altitude in degrees).
+        A tuple (Moon position, Sun position) seen from the observer.
     """
-    apparent = (eph["earth"] + observer).at(t).observe(eph["moon"]).apparent()
-    alt, az, _distance = apparent.altaz()
-    return apparent, float(az.degrees), float(alt.degrees)
+    site = (eph["earth"] + observer).at(t)
+    return site.observe(eph["moon"]).apparent(), site.observe(eph["sun"]).apparent()
 
 
 def _geocentric_apparent(eph: SpiceKernel, t: Time) -> ICRF:
@@ -245,6 +247,37 @@ def _ecliptic_lon_lat_deg(position: ICRF) -> tuple[float, float]:
     """
     lat, lon, _distance = position.frame_latlon(ecliptic_frame)
     return float(lon.degrees) % 360.0, float(lat.degrees)
+
+
+def _tilt_deg(
+    moon_alt_az: tuple[Angle, Angle], sun_alt_az: tuple[Angle, Angle], *, waxing: bool
+) -> float:
+    """Return the rotation turning a Moon phase image into the Moon seen by the observer.
+
+    The bright limb faces the Sun: its position angle in the horizontal frame,
+    counterclockwise from the zenith direction as the observer faces the Moon, is that
+    of the Sun relative to the Moon. Phase images draw the line of cusps vertical, with
+    the bright limb on the right (270 degrees) while the Moon waxes and on the left
+    (90 degrees) while it wanes.
+
+    Args:
+        moon_alt_az: Topocentric altitude and azimuth of the Moon.
+        sun_alt_az: Topocentric altitude and azimuth of the Sun.
+        waxing: True from new moon to full moon.
+
+    Returns:
+        Rotation in degrees within [-180, 180), positive clockwise as in the CSS
+        rotate() function.
+    """
+    return float(
+        (
+            (270.0 if waxing else 90.0)
+            - position_angle_of(moon_alt_az, sun_alt_az).degrees
+            + 180.0
+        )
+        % 360.0
+        - 180.0
+    )
 
 
 class _GeocentricDistance:
@@ -523,15 +556,21 @@ def compute_current_payload(
     Returns:
         The payload of the main coordinator.
     """
-    topocentric, az_deg, alt_deg = _topocentric_apparent(eph, t, observer)
+    topocentric, sun = _topocentric_apparent(eph, t, observer)
+    alt, az, _distance = topocentric.altaz()
+    alt_deg = float(alt.degrees)
+    phase_deg = float(almanac.moon_phase(eph, t).degrees)
     geocentric = _geocentric_apparent(eph, t)
     ecl_lon_topo, ecl_lat_topo = _ecliptic_lon_lat_deg(topocentric)
     ecl_lon_geo, ecl_lat_geo = _ecliptic_lon_lat_deg(geocentric)
     distance_km = float(_GeocentricDistance(eph)(t))
     return {
-        KEY_PHASE: _moon_phase_code(float(almanac.moon_phase(eph, t).degrees)),
-        KEY_AZIMUTH: round(az_deg, 4),
+        KEY_PHASE: _moon_phase_code(phase_deg),
+        KEY_AZIMUTH: round(float(az.degrees), 4),
         KEY_ELEVATION: round(alt_deg, 4),
+        KEY_TILT: round(
+            _tilt_deg((alt, az), sun.altaz()[:2], waxing=phase_deg < 180.0), 2
+        ),
         KEY_ILLUMINATION: round(
             100.0 * float(geocentric.fraction_illuminated(eph["sun"])), 3
         ),

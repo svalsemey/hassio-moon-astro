@@ -97,6 +97,9 @@
             "elevation": {
                 "name": "Elevación"
             },
+            "tilt": {
+                "name": "Inclinación"
+            },
             "illumination": {
                 "name": "Iluminación"
             },

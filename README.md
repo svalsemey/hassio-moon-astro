@@ -9,14 +9,14 @@
 High-precision Moon ephemeris integration for Home Assistant, powered by Skyfield (DE440). Provides current topocentric/geocentric ecliptic coordinates, illumination, distance, parallax, moonrise/set, lunation timestamps (next and previous), apogee/perigee, and zodiac information.
 
 - Coordinates in the true ecliptic and equinox of date (IAU 2006/2000A precession-nutation)
-- Topocentric elevation/azimuth from your configured location
+- Topocentric elevation/azimuth from your configured location, and the tilt of the Moon to display it as you see it
 - Fully localized entities and state translations
 - Config flow with options for scan interval, time zone handling and event refresh resilience
 
 ## Features
 
 - Current:
-  - Phase, Azimuth, Elevation, Illumination (%), Geocentric distance (km), Parallax (°)
+  - Phase, Azimuth, Elevation, Tilt (°, see [Moon tilt](#moon-tilt)), Illumination (%), Geocentric distance (km), Parallax (°)
   - Ecliptic longitude/latitude (topocentric and geocentric)
   - Zodiac sign and zodiac degree (current moon position)
 
@@ -51,7 +51,7 @@ High-precision Moon ephemeris integration for Home Assistant, powered by Skyfiel
 
 Moon Astro uses two coordinators:
 
-- **Periodic sensors** (position, illumination, distance, parallax, ecliptic coordinates, current zodiac position) are recomputed on the configured scan interval.
+- **Periodic sensors** (position, tilt, illumination, distance, parallax, ecliptic coordinates, current zodiac position) are recomputed on the configured scan interval.
 - **Event-based sensors** (moonrise/moonset, lunation phases, apogee/perigee, full moon names, and the ecliptic/zodiac position at lunations) are recomputed shortly after the earliest upcoming event, and at least once per **events refresh fallback interval**.
 
 A full refresh takes a fraction of a second in a background thread, so both coordinators are refreshed during setup and every entity starts with data.
@@ -68,6 +68,45 @@ All **event-based sensors** expose an extra state attribute named `next_update`:
 
 The **Events refresh fallback interval (seconds)** forces a periodic recomputation of the event-based sensors even when no boundary refresh fires (for example after a time change). The default of 24 hours is plenty.
 
+## Moon tilt
+
+The **Tilt** sensor gives the rotation, in degrees, that turns a Moon phase image into the Moon as you see it from your location.
+
+Phase images, such as the `mdi:moon-*` icons and most image sets, draw the line joining the horns vertical, with the lit side on the right while the Moon waxes and on the left while it wanes. In the sky, the lit side faces the Sun, so the Moon leans one way or the other depending on the time, the season and your latitude.
+
+- `0`: the Moon looks like the phase image.
+- Positive value: rotate the image clockwise; its top leans to the right.
+- Negative value: rotate the image counterclockwise; its top leans to the left.
+- The value ranges from −180 to 180. Beyond ±90, the lit side appears on the other side of the image, as usual in the southern hemisphere where the waxing crescent is lit on the left.
+
+The sign follows the CSS `rotate()` function, so the value can be used as is. It jumps by 180° at new moon and full moon, when the phase images switch sides: the disk is then dark or fully lit, so the jump does not show. The rotation orients the lit side and the horns, not the surface features of realistic images.
+
+### Example: picture-elements card
+
+Picture elements do not accept templates in their style, so this example relies on [card-mod](https://github.com/thomasloven/lovelace-card-mod) (available in HACS) to turn the sensor state into a CSS variable used by the icon:
+
+```yaml
+type: picture-elements
+image: /local/night_sky.png
+card_mod:
+  style: |
+    ha-card {
+      --moon-tilt: {{ states('sensor.moon_astro_tilt') | float(0) }}deg;
+    }
+elements:
+  - type: state-icon
+    entity: sensor.moon_astro_phase
+    style:
+      top: 50%
+      left: 50%
+      --mdc-icon-size: 96px
+      transform: translate(-50%, -50%) rotate(var(--moon-tilt))
+```
+
+The element shows the icon of the Phase sensor, which follows the phase from `mdi:moon-new` to `mdi:moon-waning-crescent`, centered so that the rotation keeps the Moon in place. `--mdc-icon-size` sets the size of the Moon, and `--state-icon-color` its color. `image` is the background of the card, any picture stored in `<config>/www/`.
+
+The entity ids derive from the entity names in the language of Home Assistant when the entities were created, such as `sensor.moon_astro_inclinaison` for the tilt in French: check them in the settings of the entities and adjust the example. With an unknown entity id, the template falls back to 0 and the Moon stays upright.
+
 ## Precision notes (raw values)
 
 Some intermediate computations use non-rounded (“raw”) values internally to avoid boundary artifacts, especially when values are close to zodiac sign cusps (0°, 30°, 60°…). The values exposed as sensor states remain rounded for readability, but zodiac sign/degree calculations can rely on raw longitudes for higher precision.
@@ -78,6 +117,7 @@ Some intermediate computations use non-rounded (“raw”) values internally to 
 - Moonrise and moonset are found at any latitude, poles included, however briefly the Moon stays above or below the horizon: the culminations (altitude extremes) are located first, then the single crossing of the horizon between two consecutive culminations is bisected to the second, then interpolated linearly to the millisecond before being rounded to the minute.
 - Apogee and perigee are the extremes of the geometric geocentric distance, located with Skyfield's vectorized extremum search to within ten seconds; the published minute is the one whose boundary is closest to the extreme, so it does not depend on the sampling grid.
 - Ecliptic coordinates are measured in the true ecliptic and equinox of date: Skyfield rotates the ICRS positions with its IAU 2006/2000A precession-nutation model and the true obliquity. Zodiac signs and degrees derive from the unrounded geocentric longitude.
+- The tilt derives from the position angle of the Sun relative to the Moon in the horizontal frame, both seen from your location: it is the zenith angle of the bright limb (χ − q in Meeus, *Astronomical Algorithms*, chapter 48), referred to the orientation of the phase images. It is undefined with the Moon at the zenith, around which it turns quickly.
 - Rise, set and the above-horizon state use the Moon center at −34′ of altitude (standard refraction).
 - The phase sensor reports new moon, first quarter, full moon or last quarter within about six hours (3° of phase angle) of the exact instant.
 
@@ -209,7 +249,7 @@ The Moon Astro content sits under `data`:
 | --- | --- |
 | `entry.data` | Observer latitude, longitude and elevation, rounded (see [Privacy of the diagnostics](#privacy-of-the-diagnostics)) |
 | `entry.options` | Options as stored; an empty object means that the defaults apply |
-| `coordinators.current` | Computation of the periodic sensors (position, illumination, distance, parallax, ecliptic coordinates, current zodiac position) |
+| `coordinators.current` | Computation of the periodic sensors (position, tilt, illumination, distance, parallax, ecliptic coordinates, current zodiac position) |
 | `coordinators.events` | Computation of the event-based sensors (moonrise/moonset, lunation phases, apogee/perigee, full moon names, lunation coordinates) |
 
 Each coordinator section holds:
@@ -257,7 +297,7 @@ Astronomical values depend on the observer location, so a problem cannot be repr
 | Latitude | 0.1° | ±5.5 km |
 | Longitude | 0.1° | ±5.5 km at the equator, ±3.9 km at 45° of latitude |
 | Elevation | 100 m | ±50 m |
-| Topocentric Moon azimuth, elevation and ecliptic longitude/latitude (`coordinators.current.data`) | 0.1° | ±5.5 km at best once converted into a location |
+| Topocentric Moon azimuth, elevation, tilt and ecliptic longitude/latitude (`coordinators.current.data`) | 0.1° | ±5.5 km at best once converted into a location |
 
 The rounded latitude and longitude designate an area of about 100 km², the size of a town or of a district of a city.
 
