@@ -328,19 +328,20 @@ Issues and PRs are welcome!
 
 ## Tests
 
-The test suite runs on every push and pull request (workflow **Tests**) and requires a coverage of at least 95% of the integration code.
+The test suite runs on every push and pull request (workflow **Validate**) and requires a coverage of at least 95% of the integration code.
 
 ### Running the tests
 
-From the repository root, with [uv](https://docs.astral.sh/uv/) and `jq`:
+From the repository root, with [uv](https://docs.astral.sh/uv/):
 
 ```shell
 uv venv --python 3.14
-uv pip install --requirement requirements_test.txt $(jq -r '.requirements[]' custom_components/moon_astro/manifest.json)
+uv pip install --requirement requirements_test.txt \
+  --constraint https://raw.githubusercontent.com/home-assistant/core/2026.11.3/homeassistant/package_constraints.txt
 uv run --no-project pytest --cov
 ```
 
-The test dependencies are listed in `requirements_test.txt`, the integration requirements are read from its manifest so that both always match.
+The test dependencies are listed in `requirements_test.txt`, with the integration requirements: keep the latter equal to those of `manifest.json`.
 
 ### Test ephemeris
 

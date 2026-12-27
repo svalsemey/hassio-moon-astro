@@ -6,7 +6,7 @@ from unittest.mock import patch
 from custom_components.moon_astro.const import DEFAULT_EVENTS_REFRESH_FALLBACK
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
     snapshot_platform,

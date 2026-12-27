@@ -1,0 +1,10 @@
+# Written by Copier, never edited by hand.
+_commit: v1.0.0
+_src_path: https://github.com/svalsemey/hassio-harness.git
+coverage: 95
+domain: moon_astro
+import_module: coordinator
+name: Moon Astro
+repository: svalsemey/hassio-moon-astro
+run_tests: true
+skeleton: false

@@ -3,12 +3,54 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 testpaths = ["tests"]
+# The respx plugin imports httpx as soon as pytest loads it, which breaks the
+# httpx2 alias Home Assistant installs on import when respx loads first.
+addopts = "-p no:respx"
 
 [tool.coverage.run]
-source = ["custom_components/moon_astro"]
 branch = true
+source = ["custom_components.moon_astro"]
 
 [tool.coverage.report]
 fail_under = 95
 show_missing = true
 skip_covered = true
+
+# Same type checking options as the strictly typed integrations of Home Assistant.
+[tool.mypy]
+files = ["custom_components/moon_astro"]
+python_version = "3.14"
+platform = "linux"
+show_error_codes = true
+follow_imports = "normal"
+local_partial_types = true
+strict_equality = true
+strict_bytes = true
+no_implicit_optional = true
+no_implicit_reexport = true
+warn_incomplete_stub = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+enable_error_code = [
+  "deprecated",
+  "explicit-override",
+  "ignore-without-code",
+  "redundant-self",
+  "truthy-bool",
+  "truthy-iterable",
+]
+disable_error_code = ["annotation-unchecked", "import-not-found"]
+extra_checks = false
+check_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+warn_return_any = true
+warn_unreachable = true
+
+# skyfield ships neither type annotations nor stubs.
+[[tool.mypy.overrides]]
+module = ["skyfield.*"]
+ignore_missing_imports = true

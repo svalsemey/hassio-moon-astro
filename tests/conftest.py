@@ -15,8 +15,8 @@ from custom_components.moon_astro.const import (
 from custom_components.moon_astro.utils import EphemerisKernel
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.syrupy import HomeAssistantSnapshotExtension
 from skyfield.api import load
 from skyfield.jpllib import SpiceKernel
 from syrupy.assertion import SnapshotAssertion

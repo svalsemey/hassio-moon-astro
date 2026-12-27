@@ -16,7 +16,7 @@ from custom_components.moon_astro.const import (
 )
 from custom_components.moon_astro.utils import EphemerisError, EphemerisKernel
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     get_schema_suggested_value,
 )
