@@ -29,9 +29,13 @@ jobs:
             custom_components/moon_astro/manifest.json
 
       - name: Install the test and integration requirements
-        run: >
+        run: |
           uv pip install --requirement requirements_test.txt
-          $(jq -r '.requirements[]' custom_components/moon_astro/manifest.json)
+          # Home Assistant ships the exact versions it is tested against; without them,
+          # transitive dependencies float to their latest release.
+          constraints="$(python -c 'from importlib.resources import files; print(files("homeassistant") / "package_constraints.txt")')"
+          jq -r '.requirements[]' custom_components/moon_astro/manifest.json |
+            uv pip install --constraint "${constraints}" --requirement requirements_test.txt --requirement -
 
       - name: Run the tests with coverage
         run: pytest --cov --cov-report=term-missing
