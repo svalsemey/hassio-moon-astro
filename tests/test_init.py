@@ -10,7 +10,7 @@ from custom_components.moon_astro.const import (
 )
 from custom_components.moon_astro.utils import EphemerisError
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant

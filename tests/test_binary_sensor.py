@@ -2,7 +2,7 @@
 
 from custom_components.moon_astro.const import CONF_ALT, CONF_LAT, CONF_LON, DOMAIN
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     snapshot_platform,
 )
