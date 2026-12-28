@@ -20,7 +20,7 @@ jobs:
     name: Requirements
     permissions:
       contents: read
-    uses: svalsemey/hassio-harness/.github/workflows/requirements.yml@4d5b9d4ef4c7acbfd99cdeaa8f483a1776538590 # v1.1.0
+    uses: svalsemey/hassio-harness/.github/workflows/requirements.yml@3ed93fd22af9577dc542eee9c5f9ccaa4159fd37 # v1.1.1
     with:
       domain: moon_astro
       module: coordinator
