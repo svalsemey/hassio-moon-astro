@@ -45,4 +45,4 @@ shares there. Local additions to these files survive the updates.
 - Commit subject in the imperative mood, capitalized, without prefix nor final
   period; the body explains what changed and why.
 - The `version` of `manifest.json` is raised in the commit changing the
-  integration; a release is published by pushing the matching `vX.Y.Z` tag.
+  integration; its release then takes the matching `vX.Y.Z` tag.
