@@ -1,8 +1,7 @@
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -15,6 +14,6 @@ jobs:
     name: Release
     permissions:
       contents: write
-    uses: svalsemey/hassio-harness/.github/workflows/release.yml@3ed93fd22af9577dc542eee9c5f9ccaa4159fd37 # v1.1.1
+    uses: svalsemey/hassio-harness/.github/workflows/release.yml@0b19248b46bb963f912799c58bc04648da10807d # v1.2.0
     with:
       domain: moon_astro
