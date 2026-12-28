@@ -336,10 +336,13 @@ From the repository root, with [uv](https://docs.astral.sh/uv/):
 
 ```shell
 uv venv --python 3.14
+uv pip install --upgrade --requirement requirements_test.txt
 uv pip install --requirement requirements_test.txt \
-  --constraint https://raw.githubusercontent.com/home-assistant/core/2026.11.3/homeassistant/package_constraints.txt
+  --constraint .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
 uv run --no-project pytest --cov
 ```
+
+The tests run on the latest stable Home Assistant, with the package versions it pins.
 
 The test dependencies are listed in `requirements_test.txt`, with the integration requirements: keep the latter equal to those of `manifest.json`.
 

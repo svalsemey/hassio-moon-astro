@@ -1,6 +1,6 @@
-# Test dependencies. The official pytest-homeassistant package starts with
-# Home Assistant 2026.11.
-pytest-homeassistant==2026.11.3
+# Test dependencies. The latest pytest-homeassistant brings the latest stable
+# Home Assistant; the validation workflow also tests the minimum version.
+pytest-homeassistant
 pytest-cov==7.1.0
 mypy==2.5.0
 # Integration requirements (manifest.json), installed explicitly for the tests.
