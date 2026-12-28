@@ -1,0 +1,22 @@
+name: Preview
+
+# Runs apart from the pull requests, since the development version of Home
+# Assistant can break without any change here.
+
+on:
+  schedule:
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Preview
+    permissions:
+      contents: read
+    uses: svalsemey/hassio-harness/.github/workflows/preview.yml@4d5b9d4ef4c7acbfd99cdeaa8f483a1776538590 # v1.1.0
