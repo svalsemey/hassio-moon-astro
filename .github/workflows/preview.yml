@@ -19,4 +19,4 @@ jobs:
     name: Preview
     permissions:
       contents: read
-    uses: svalsemey/hassio-harness/.github/workflows/preview.yml@0b19248b46bb963f912799c58bc04648da10807d # v1.2.0
+    uses: svalsemey/hassio-harness/.github/workflows/preview.yml@83ebb2a7d7c71cf587ff4e56b7eee372ba3b48b8 # v1.2.1
