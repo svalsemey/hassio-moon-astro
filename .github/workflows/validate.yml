@@ -20,6 +20,6 @@ jobs:
     name: Validate
     permissions:
       contents: read
-    uses: svalsemey/hassio-harness/.github/workflows/validate.yml@83ebb2a7d7c71cf587ff4e56b7eee372ba3b48b8 # v1.2.1
+    uses: svalsemey/hassio-harness/.github/workflows/validate.yml@c5a11d31c48a7ac04c03a5ec0b09e2256ca83184 # v1.2.2
     with:
       domain: moon_astro
