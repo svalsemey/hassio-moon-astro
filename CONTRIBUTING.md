@@ -44,5 +44,5 @@ shares there. Local additions to these files survive the updates.
 - One feature or fix per pull request, with its tests and documentation.
 - Commit subject in the imperative mood, capitalized, without prefix nor final
   period; the body explains what changed and why.
-- The `version` of `manifest.json` is raised in the commit changing the
-  integration; its release then takes the matching `vX.Y.Z` tag.
+- The `version` of `manifest.json` is raised only by a commit changing the
+  behavior of the integration; its release then takes the matching `vX.Y.Z` tag.
