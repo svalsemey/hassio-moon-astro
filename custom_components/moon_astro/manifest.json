@@ -1,6 +1,7 @@
 {
   "domain": "moon_astro",
   "name": "Moon Astro",
+  "categories": ["weather_alerts"],
   "codeowners": ["@svalsemey"],
   "config_flow": true,
   "documentation": "https://github.com/svalsemey/hassio-moon-astro",
