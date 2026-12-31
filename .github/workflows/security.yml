@@ -23,6 +23,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: svalsemey/hassio-harness/.github/workflows/security.yml@c5a11d31c48a7ac04c03a5ec0b09e2256ca83184 # v1.2.2
+    uses: svalsemey/hassio-harness/.github/workflows/security.yml@4b7d823b73c579269000f670318abe391f5252d9 # v1.2.3
     with:
       domain: moon_astro
