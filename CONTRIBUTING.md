@@ -25,8 +25,9 @@ restart it, then add the integration from the user interface.
 
 ## Code style and quality
 
-- Python 3.14 only, with its syntax (`type` aliases, PEP 695 generics,
-  `except A, B:`), and never `from __future__ import annotations`.
+- The syntax of the Python version that the minimum supported Home Assistant runs
+  on, which its `.python-version` file gives: `type` aliases, PEP 695 generics,
+  `except A, B:`, and never `from __future__ import annotations`.
 - Strong typing everywhere; every overriding method carries `@override`.
 - No bare `except` and no `except Exception`; catch explicit exceptions and
   raise translated Home Assistant exceptions with `from err`.
@@ -58,10 +59,10 @@ runs them, without comparing the snapshots, on the minimum supported version
 `pytest-homeassistant` does not exist for earlier ones.
 
 ```shell
-uv venv .venv --python 3.14
+uv venv .venv --python "$(curl -sS https://raw.githubusercontent.com/home-assistant/core/master/.python-version)"
 VIRTUAL_ENV=.venv uv pip install -U -r requirements_test.txt
 VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt \
-  -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
+  -c .venv/lib/python3.*/site-packages/homeassistant/package_constraints.txt
 .venv/bin/mypy
 .venv/bin/pytest --cov
 ```
@@ -98,16 +99,19 @@ updates; those of this guide belong in its last section.
 - Commit subject in the imperative mood, capitalized, without prefix nor final
   period; the body explains what changed and why.
 - The `version` of `manifest.json` is raised only by a commit changing the
-  behavior of the integration; its release then takes the matching `vX.Y.Z` tag.
-- The checks of a pull request must pass before its merge, by squash.
+  behavior of the integration, or its requirements to fix a vulnerability or an
+  incompatibility; its release then takes the matching `vX.Y.Z` tag.
+- The checks of a pull request must pass before its merge, by squash, on a branch
+  up to date with `main`.
 
 ## Releases
 
 1. Wait until the checks of the last commit of `main` have passed.
 2. Draft a release whose tag is `v` followed by the `version` of
    `manifest.json`, write its notes, and save it as a draft.
-3. Run the Release workflow by hand on `main`: it checks the versions, adds the
-   archive to the draft and publishes it, which creates the tag.
+3. Run the Release workflow by hand on `main`: it checks the workflows of the
+   commit and the versions, adds the archive to the draft and publishes it, which
+   creates the tag.
 
 ## Specific to this integration
 

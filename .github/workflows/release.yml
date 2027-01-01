@@ -13,7 +13,8 @@ jobs:
   release:
     name: Release
     permissions:
+      actions: read
       contents: write
-    uses: svalsemey/hassio-harness/.github/workflows/release.yml@011d8e5f680e70893950aa2319fa704faed33492 # v1.2.4
+    uses: svalsemey/hassio-harness/.github/workflows/release.yml@d67ffda96984f30f7ed2b5a20af8660adf27d5b5 # v1.2.7
     with:
       domain: moon_astro

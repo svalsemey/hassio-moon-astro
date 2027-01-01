@@ -17,9 +17,10 @@ show_missing = true
 skip_covered = true
 
 # Same type checking options as the strictly typed integrations of Home Assistant.
+# Without python_version, mypy follows the Python it runs on, the one of the
+# tested version of Home Assistant.
 [tool.mypy]
 files = ["custom_components/moon_astro"]
-python_version = "3.14"
 platform = "linux"
 show_error_codes = true
 follow_imports = "normal"
